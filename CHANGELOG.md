@@ -1,6 +1,14 @@
 cookbook-kafka CHANGELOG
 ===============
 
+## 5.0.0
+
+  - Miguel Negrón
+    - [0243077] Merge pull request #45 from redBorder/improvement/#27292_remove_consul
+  - manegron
+    - [0243077] Merge pull request #45 from redBorder/improvement/#27292_remove_consul
+    - [05e77af] Remove consul dependencies
+
 ## 4.0.0
 
   - Miguel Negrón
