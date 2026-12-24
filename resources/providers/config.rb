@@ -1,10 +1,13 @@
 # Cookbook:: kafka
 # Provider:: config
 
+include Kafka::Datadir
+
 action :add do
   begin
     memory = new_resource.memory
     logdir = new_resource.logdir
+    datadir = new_resource.datadir.chomp('/')
     user = new_resource.user
     group = new_resource.group
     zk_hosts = new_resource.zk_hosts
@@ -93,7 +96,41 @@ action :add do
       action :create
     end
 
-    directory '/tmp/kafka' do
+    # The data of the installations before /var/lib/kafka (log.dir=/tmp/kafka) is moved to
+    # datadir: meta.properties keeps the broker id, a broker started with an empty dir would
+    # register with another id
+    current_datadir = current_kafka_datadir
+    migrate_datadir = !current_datadir.nil? && current_datadir != datadir && ::File.exist?("#{current_datadir}/meta.properties")
+    if migrate_datadir
+      if ::File.exist?(datadir) && !::Dir.empty?(datadir)
+        Chef::Log.warn("kafka: #{datadir} is not empty, the data is kept in #{current_datadir}")
+        migrate_datadir = false
+      elsif same_kafka_filesystem?(current_datadir, datadir)
+        # rename: instant and no extra space
+        migrate_command = "rm -rf #{datadir} && mv #{current_datadir} #{datadir}"
+      else
+        used, free = kafka_datadir_space(current_datadir, datadir)
+        if used + (1024**3) > free
+          Chef::Log.warn("kafka: #{datadir} has #{free / 1024**2} MB free and #{current_datadir} uses #{used / 1024**2} MB, the data is kept in #{current_datadir}")
+          migrate_datadir = false
+        else
+          # the copy is removed if it fails, the old dir is kept
+          migrate_command = "mkdir -p #{datadir} && { cp -a #{current_datadir}/. #{datadir}/ || { find #{datadir} -mindepth 1 -delete; exit 1; }; }"
+        end
+      end
+    end
+    # without a move the broker keeps the dir that has its data
+    datadir = current_datadir if !migrate_datadir && !current_datadir.nil? && current_datadir != datadir && ::File.exist?("#{current_datadir}/meta.properties")
+
+    if migrate_datadir
+      Chef::Log.info("kafka: moving the data from #{current_datadir} to #{datadir}")
+      # server.properties is changed in the same command so kafka never starts with an empty dir
+      execute 'migrate_kafka_datadir' do
+        command "systemctl stop kafka && { #{migrate_command} || { systemctl start kafka; exit 1; }; } && chown -R #{user}:#{group} #{datadir} && (restorecon -R #{datadir} || true) && sed -i 's|^\\s*log\\.dirs\\?\\s*=.*|log.dir=#{datadir}|' /etc/kafka/server.properties"
+      end
+    end
+
+    directory datadir do
       owner user
       group group
       mode '0755'
@@ -164,7 +201,7 @@ action :add do
       mode '0644'
       retries 2
       notifies :restart, 'service[kafka]', :delayed
-      variables(is_proxy: is_proxy, managers_list: managers_list, host_index: host_index, zk_hosts: zk_hosts, maxsize: maxsize)
+      variables(is_proxy: is_proxy, managers_list: managers_list, host_index: host_index, zk_hosts: zk_hosts, maxsize: maxsize, datadir: datadir)
     end
 
     template '/etc/kafka/brokers.list' do
@@ -220,6 +257,7 @@ end
 action :remove do
   begin
     logdir = new_resource.logdir
+    datadir = new_resource.datadir
 
     service 'kafka' do
       supports stop: true
@@ -234,7 +272,7 @@ action :remove do
                        /etc/kafka/log4j.properties
                        /etc/kafka/consumer.properties)
 
-    dir_list = ['/etc/kafka', '/tmp/kafka', logdir]
+    dir_list = ['/etc/kafka', datadir, '/tmp/kafka', logdir]
 
     # removing templates
     template_list.each do |temp|

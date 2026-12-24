@@ -28,7 +28,7 @@ broker.id.generation.enable=true
 <% end %>
 port=9092
 max.socket.request.bytes=104857600
-log.dir=/tmp/kafka
+log.dir=<%= @datadir %>
 num.partitions=2
 log.default.flush.interval.ms=1000
 <% if maxbytes<536870912 %>

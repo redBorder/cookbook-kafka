@@ -1,6 +1,14 @@
 cookbook-kafka CHANGELOG
 ===============
 
+## 5.1.0
+
+  - Miguel Negrón
+    - [2c91da5] Merge pull request #46 from redBorder/improvement/kafka_logdir_var_lib
+  - manegron
+    - [2c91da5] Merge pull request #46 from redBorder/improvement/kafka_logdir_var_lib
+    - [388edb8] Move the kafka data out of /tmp to /var/lib/kafka
+
 ## 5.0.0
 
   - Miguel Negrón

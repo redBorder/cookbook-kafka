@@ -6,6 +6,9 @@ default_action :add
 
 attribute :memory, kind_of: Integer, default: 524288
 attribute :logdir, kind_of: String, default: '/var/log/kafka'
+# /tmp is cleaned by systemd-tmpfiles (files untouched for 10 days): the data of the
+# installations that used /tmp/kafka is moved here by the :add action
+attribute :datadir, kind_of: String, default: '/var/lib/kafka'
 attribute :user, kind_of: String, default: 'kafka'
 attribute :group, kind_of: String, default: 'kafka'
 attribute :host_index, kind_of: Integer, default: 0
