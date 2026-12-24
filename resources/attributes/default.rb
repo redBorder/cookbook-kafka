@@ -1,4 +1,5 @@
 default['kafka']['logfile'] = '/var/log/kafka'
+default['kafka']['datadir'] = '/var/lib/kafka'
 default['kafka']['user'] = 'kafka'
 default['kafka']['group'] = 'kafka'
 default['kafka']['port'] = 9092
