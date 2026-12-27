@@ -1,6 +1,13 @@
 cookbook-kafka CHANGELOG
 ===============
 
+## 5.2.0
+
+  - Miguel Negrón
+    - [a44b943] Merge pull request #47 from redBorder/feature/detection_topics
+  - manegron
+    - [c1dbd1a] Create the topics of the detections from the start
+
 ## 5.1.0
 
   - Miguel Negrón
