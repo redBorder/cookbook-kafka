@@ -40,7 +40,12 @@ action :add do
                       rb_counters
                       sflow
                       rb_wireless
-                      rb_malware rb_malware_post)
+                      rb_malware rb_malware_post
+                      rb_ti_post
+                      rb_cep rb_cep_post)
+      # rb_ti_post (threat intelligence) and rb_cep, rb_cep_post (detections of redborder-cep) exist
+      # from the start: vortex and the druid indexer start reading a topic that appears at its end,
+      # so the first detections were lost when the first one created the topic
       namespaces = []
       Chef::Role.list.each_key do |rol|
         ro = nil
@@ -54,7 +59,7 @@ action :add do
         end
       end
       namespaces.uniq!
-      topics_with_namespaces = %w(rb_flow_post rb_vault_post rb_loc_post rb_event_post rb_monitor_post rb_state_post rb_bi_post rb_scanner_post rb_wireless rb_malware_post rb_trap_post)
+      topics_with_namespaces = %w(rb_flow_post rb_vault_post rb_loc_post rb_event_post rb_monitor_post rb_state_post rb_bi_post rb_scanner_post rb_wireless rb_malware_post rb_trap_post rb_ti_post rb_cep_post)
       namespaces.each do |ns|
         topics_with_namespaces.each do |topic|
           kafka_topics.push("#{topic}_#{ns}")
