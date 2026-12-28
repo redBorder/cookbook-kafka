@@ -1,6 +1,13 @@
 cookbook-kafka CHANGELOG
 ===============
 
+## 5.2.1
+
+  - Miguel Negrón
+    - [65400dd] Merge pull request #48 from redBorder/feature/sbom
+  - manegron
+    - [65400dd] Generate the SBOM and the vulnerability report of each release
+
 ## 5.2.0
 
   - Miguel Negrón
