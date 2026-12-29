@@ -1,6 +1,13 @@
 cookbook-kafka CHANGELOG
 ===============
 
+## 5.3.0
+
+  - Miguel Negrón
+    - [f6b1c5d] Merge pull request #49 from redBorder/improvement/#27872_read_roles_with_search
+  - manegron
+    - [b8beddb] Take the namespaces from the caller instead of loading every role
+
 ## 5.2.1
 
   - Miguel Negrón
