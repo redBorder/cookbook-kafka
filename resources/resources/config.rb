@@ -17,3 +17,5 @@ attribute :managers_list, kind_of: Array, default: ['localhost']
 attribute :port, kind_of: Integer, default: 9092
 attribute :maxsize, kind_of: Float, default: 1024.0
 attribute :ipaddress, kind_of: String, default: '127.0.0.1'
+# UUIDs of the namespaces (topics <topic>_<uuid>). nil: read from the roles
+attribute :namespaces, kind_of: Array, default: nil
