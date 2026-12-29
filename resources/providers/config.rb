@@ -46,19 +46,24 @@ action :add do
       # rb_ti_post (threat intelligence) and rb_cep, rb_cep_post (detections of redborder-cep) exist
       # from the start: vortex and the druid indexer start reading a topic that appears at its end,
       # so the first detections were lost when the first one created the topic
-      namespaces = []
-      Chef::Role.list.each_key do |rol|
-        ro = nil
-        begin
-          ro = Chef::Role.load rol
-        rescue
-          Chef::Log.error("[config] Failed to load role: #{rol}")
-        end
-        if ro && ro.override_attributes['redborder'] && ro.override_attributes['redborder']['namespace'] && ro.override_attributes['redborder']['namespace_uuid'] && !ro.override_attributes['redborder']['namespace_uuid'].empty?
-          namespaces.push(ro.override_attributes['redborder']['namespace_uuid'])
+      # The manager passes the namespaces it already read (cookbook-rb-manager get_namespaces):
+      # loading every role here took about 30 s per run with 400 roles
+      namespaces = new_resource.namespaces
+      if namespaces.nil?
+        namespaces = []
+        Chef::Role.list.each_key do |rol|
+          ro = nil
+          begin
+            ro = Chef::Role.load rol
+          rescue
+            Chef::Log.error("[config] Failed to load role: #{rol}")
+          end
+          if ro && ro.override_attributes['redborder'] && ro.override_attributes['redborder']['namespace'] && ro.override_attributes['redborder']['namespace_uuid'] && !ro.override_attributes['redborder']['namespace_uuid'].empty?
+            namespaces.push(ro.override_attributes['redborder']['namespace_uuid'])
+          end
         end
       end
-      namespaces.uniq!
+      namespaces = namespaces.uniq
       topics_with_namespaces = %w(rb_flow_post rb_vault_post rb_loc_post rb_event_post rb_monitor_post rb_state_post rb_bi_post rb_scanner_post rb_wireless rb_malware_post rb_trap_post rb_ti_post rb_cep_post)
       namespaces.each do |ns|
         topics_with_namespaces.each do |topic|
