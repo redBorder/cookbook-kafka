@@ -1,6 +1,13 @@
 cookbook-kafka CHANGELOG
 ===============
 
+## 5.3.1
+
+  - Miguel Negrón
+    - [4f41930] Merge pull request #50 from redBorder/improvement/#27985_pin_ci_tools
+  - manegron
+    - [e86eb78] Pin the CI tools and restrict the workflow token
+
 ## 5.3.0
 
   - Miguel Negrón
