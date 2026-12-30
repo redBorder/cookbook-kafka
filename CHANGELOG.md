@@ -1,6 +1,13 @@
 cookbook-kafka CHANGELOG
 ===============
 
+## 5.3.2
+
+  - Miguel Negrón
+    - [dbe29b2] Merge pull request #54 from redBorder/improvement/#28023_actions_node24
+  - manegron
+    - [b0274da] Update the pinned actions to their Node 24 versions
+
 ## 5.3.1
 
   - Miguel Negrón
