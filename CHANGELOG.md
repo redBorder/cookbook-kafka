@@ -1,6 +1,13 @@
 cookbook-kafka CHANGELOG
 ===============
 
+## 5.3.3
+
+  - Miguel Negrón
+    - [c81ee7d] Merge pull request #55 from redBorder/improvement/#28026_cookbook_sbom_deps
+  - manegron
+    - [5ef620e] Add the cookbook dependencies and the installed packages to the SBOM
+
 ## 5.3.2
 
   - Miguel Negrón
